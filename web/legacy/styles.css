@@ -1,0 +1,1570 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   CSS CUSTOM PROPERTIES  (design tokens)
+
+   All colors and radii are stored as --variables here on :root.
+   This is CSS's equivalent of "single source of truth":
+     - Change --accent once and the button, legend swatch, and focus ring
+       all update automatically.
+     - The dark-mode overrides below just redefine the same variable names.
+       Normal rules using var(--bg) don't need to change at all.
+
+   Variables are inherited down the DOM tree just like `color` or `font-size`.
+   That's why we set them on :root (the <html> element) — every element
+   can see them.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  color-scheme: light;
+  --bg: #e8f1e9;
+  --bg-deep: #c5d8c7;
+  --panel: rgba(247, 252, 247, 0.88);
+  --panel-strong: rgba(247, 252, 247, 0.96);
+  --line: rgba(42, 68, 47, 0.12);
+  --text: #183021;
+  --muted: #446052;
+  --accent: #5e8969;
+  --accent-strong: #3f6751;
+  --warm: #6c9a6d;
+  --shadow: 0 18px 40px rgba(26, 55, 31, 0.14);
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1f17;
+  --bg-deep: #1e3328;
+  --panel: rgba(26, 43, 33, 0.86);
+  --panel-strong: rgba(26, 43, 33, 0.95);
+  --line: rgba(173, 214, 186, 0.16);
+  --text: #e2f2e6;
+  --muted: #9db8a7;
+  --accent: #7cb08a;
+  --accent-strong: #588f6e;
+  --warm: #8dc9a0;
+  --shadow: 0 18px 40px rgba(3, 13, 8, 0.52);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Work Sans", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, color-mix(in srgb, var(--accent) 45%, transparent), transparent 30%),
+    radial-gradient(circle at top right, color-mix(in srgb, var(--bg-deep) 55%, transparent), transparent 26%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+input[type="checkbox"],
+input[type="range"],
+select {
+  cursor: pointer;
+}
+
+button,
+.button-like {
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #fffdf8;
+  padding: 0.85rem 1.2rem;
+  font-weight: 600;
+  transition: transform 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
+  box-shadow: 0 10px 22px rgba(62, 96, 32, 0.24);
+}
+
+button:hover,
+.button-like:hover {
+  transform: translateY(-1px);
+}
+
+button.secondary,
+.button-like.secondary {
+  background: linear-gradient(135deg, #d9bb73, #b97f2c);
+  color: #34230f;
+  box-shadow: 0 10px 22px rgba(164, 113, 42, 0.2);
+}
+
+button.ghost {
+  background: rgba(76, 59, 33, 0.06);
+  color: var(--text);
+  box-shadow: none;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid rgba(90, 73, 48, 0.14);
+  border-radius: 14px;
+  padding: 0.78rem 0.9rem;
+  background: rgba(255, 252, 245, 0.92);
+  color: var(--text);
+}
+
+textarea {
+  resize: vertical;
+}
+
+label {
+  display: grid;
+  gap: 0.45rem;
+}
+
+label span {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.page-shell {
+  width: min(1600px, calc(100vw - 32px));
+  margin: 24px auto 40px;
+}
+
+.app-nav {
+  margin-top: 16px;
+  display: flex;
+  gap: 10px;
+}
+
+.app-nav button.is-active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #f6fff7;
+}
+
+.app-view {
+  display: none;
+}
+
+.app-view.is-visible {
+  display: grid;
+}
+
+.hero-card,
+.panel-card {
+  border: 1px solid rgba(110, 86, 48, 0.1);
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+}
+
+.hero-card {
+  border-radius: 30px;
+  padding: 2rem;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+
+.hero-card h1,
+.workspace-topbar h2,
+.section-heading h2 {
+  font-family: "Fraunces", serif;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.hero-card h1 {
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 0.96;
+  max-width: 12ch;
+}
+
+.hero-copy,
+.section-heading p,
+.empty-state,
+.status-line,
+.rotation-insights,
+.history-entry p,
+.summary-tile span,
+.cell-meta,
+.cell-plant,
+.legend-chip,
+.hero-stats .stat-label {
+  color: var(--muted);
+}
+
+.hero-copy {
+  max-width: 60ch;
+  margin: 0.85rem 0 0;
+  font-size: 1rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--warm);
+}
+
+.hero-stats {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.hero-stats div {
+  min-width: 140px;
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+  background: rgba(255, 247, 230, 0.84);
+}
+
+.hero-stats strong,
+.summary-tile strong {
+  display: block;
+  font-size: 1.1rem;
+  margin-top: 0.2rem;
+}
+
+.app-layout {
+  margin-top: 24px;
+  /* display is controlled by .app-view / .app-view.is-visible — do not set it here.
+     Setting display:grid here would override .app-view { display:none } for non-visible
+     views because both selectors have equal specificity (0-1-0) and this rule comes later
+     in the stylesheet, causing the view-switch to break. */
+  gap: 24px;
+  grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+}
+
+.control-panel,
+.workspace-panel,
+.inspector-layout,
+.button-row,
+.field-row,
+.brush-group,
+.summary-grid,
+.legend-row,
+.history-list {
+  display: grid;
+  gap: 16px;
+}
+
+.control-panel {
+  align-content: start;
+}
+
+.panel-card {
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+}
+
+.section-heading {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.section-heading p,
+.workspace-topbar p,
+.rotation-insights,
+.status-line,
+.empty-state {
+  margin: 0;
+}
+
+.two-up {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.compact-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.toggle-pill,
+.check-row {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  border-radius: 14px;
+  padding: 0.72rem 0.9rem;
+  background: rgba(255, 250, 239, 0.82);
+  border: 1px solid rgba(110, 84, 45, 0.09);
+}
+
+.toggle-pill span,
+.check-row span {
+  color: var(--text);
+}
+
+.toggle-pill input,
+.check-row input {
+  width: auto;
+  margin: 0;
+}
+
+.summary-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.summary-tile {
+  padding: 0.95rem 1rem;
+  border-radius: 18px;
+  background: rgba(255, 251, 244, 0.92);
+  border: 1px solid rgba(112, 89, 54, 0.08);
+}
+
+.workspace-panel {
+  display: grid;
+  gap: 20px;
+}
+
+.workspace-topbar {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.legend-row {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  min-width: min(100%, 460px);
+}
+
+.legend-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 251, 244, 0.88);
+  border: 1px solid rgba(98, 76, 44, 0.08);
+  font-size: 0.88rem;
+}
+
+.legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(57, 41, 20, 0.18);
+}
+
+.planner-frame {
+  padding: 1rem;
+  overflow: auto;
+  min-height: 600px;
+}
+
+.planner-grid {
+  --cols: 16;
+  --cell-size: 58px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(var(--cell-size), var(--cell-size)));
+  gap: 8px;
+  min-width: min-content;
+}
+
+/* ─── GRID CELL LAYOUT  ──────────────────────────────────────────────────────
+   Each cell is a CSS grid itself with 3 rows: coord / plant-name / meta.
+   --cell-size and --cols are CSS custom properties injected inline by app.js
+   on the #planner-grid parent, then inherited by each cell.
+   overflow: hidden + border-radius gives terrain patterns their rounded clip.
+   position: relative is needed for absolutely-positioned children
+   (like .cell-elev badges and .cell-plant-ring overlays).
+   ─────────────────────────────────────────────────────────────────────────── */
+.plot-cell {
+  min-height: var(--cell-size);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.2rem;
+  align-content: start;
+  text-align: left;
+  padding: 0.45rem;
+  border-radius: 18px;
+  border: 1px solid rgba(77, 59, 31, 0.08);
+  box-shadow: none;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.plot-cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 55%);
+  pointer-events: none;
+}
+
+.plot-cell.show-grid {
+  box-shadow: inset 0 0 0 1px rgba(83, 62, 31, 0.08);
+}
+
+.plot-cell.selected {
+  outline: 3px solid rgba(53, 81, 31, 0.34);
+  outline-offset: 2px;
+}
+
+.plot-cell.rotation-conflict {
+  box-shadow: inset 0 0 0 2px rgba(176, 80, 27, 0.42);
+}
+
+.plot-cell:hover {
+  transform: translateY(-1px);
+}
+
+/* ─── TERRAIN CLASSES ───────────────────────────────────────────────────────
+   Each terrain type becomes a CSS class named .terrain-{value}.
+   renderGrid() in app.js builds the class name dynamically:
+     `terrain-${cell.type}`
+   So the value "bed" in TERRAIN_TYPES must match the class .terrain-bed here.
+   Pattern: keep the `value` in the lookup table and the CSS class name in sync.
+   ─────────────────────────────────────────────────────────────────────────── */
+.terrain-empty {
+  background: linear-gradient(180deg, #efe6cf, #e0d0a8);
+}
+
+.terrain-bed {
+  background: linear-gradient(180deg, #8d6435, #654620);
+  color: #fff8ea;
+}
+
+.terrain-path {
+  background: linear-gradient(180deg, #c8bba7, #b3a188);
+}
+
+.terrain-water {
+  background: linear-gradient(180deg, #8ac0d9, #477797);
+  color: #f8fdff;
+}
+
+.terrain-compost {
+  background: linear-gradient(180deg, #6f6547, #554d35);
+  color: #f8f3e7;
+}
+
+.terrain-structure {
+  background: linear-gradient(180deg, #9d7c65, #755943);
+  color: #fff7ef;
+}
+
+/* ─── FENCE TERRAIN  ────────────────────────────────────────────────────────
+   Fence cells get both .terrain-fence AND a second class .fence-{type}.
+   The second class OVERRIDES the background using CSS specificity:
+   a two-class selector (.terrain-fence.fence-chain-link) has higher
+   specificity than the single-class base (.terrain-fence), so it wins.
+
+   The patterns are all pure CSS using repeating-linear-gradient():
+     repeating-linear-gradient(angle, color1 0, color1 X, color2 X, color2 Y)
+   This tiles a stripe from 0→X (color1) then X→Y (color2) and repeats.
+   No images needed — the browser generates the pattern on the GPU.
+   ─────────────────────────────────────────────────────────────────────────── */
+.terrain-fence {
+  background: repeating-linear-gradient(
+    90deg,
+    #7c6050 0, #7c6050 7px,
+    #a08368 7px, #a08368 16px
+  );
+  color: #fff3ec;
+}
+
+.terrain-fence.fence-chain-link {
+  background:
+    repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(120, 140, 105, 0.75) 5px, rgba(120, 140, 105, 0.75) 6px) 0 0 / 8px 8px,
+    repeating-linear-gradient(-45deg, transparent, transparent 5px, rgba(120, 140, 105, 0.75) 5px, rgba(120, 140, 105, 0.75) 6px) 0 0 / 8px 8px,
+    #b5c0a8;
+  color: #2a3a20;
+}
+
+.terrain-fence.fence-split-rail {
+  background:
+    linear-gradient(
+      180deg,
+      transparent 28%, #8b6440 28%, #8b6440 40%,
+      transparent 40%, transparent 62%,
+      #8b6440 62%, #8b6440 74%, transparent 74%
+    ), #b09070;
+  color: #3a2010;
+}
+
+.terrain-fence.fence-privacy {
+  background: repeating-linear-gradient(
+    0deg,
+    #5a4030 0, #5a4030 2px,
+    #8a6248 2px, #8a6248 20px,
+    #4a3525 20px, #4a3525 22px
+  );
+  color: #fff3ec;
+}
+
+.terrain-fence.fence-wire {
+  background:
+    repeating-linear-gradient(90deg, rgba(130, 150, 115, 0.65) 0, rgba(130, 150, 115, 0.65) 1px, transparent 1px, transparent 10px) 0 0 / 10px 100%,
+    repeating-linear-gradient(0deg, rgba(130, 150, 115, 0.65) 0, rgba(130, 150, 115, 0.65) 1px, transparent 1px, transparent 10px) 0 0 / 100% 10px,
+    #c5d0b5;
+  color: #2a3a20;
+}
+
+.terrain-fence.fence-bamboo {
+  background: repeating-linear-gradient(
+    0deg,
+    #4a6a30 0, #4a6a30 3px,
+    #7aaa50 3px, #7aaa50 18px,
+    #406028 18px, #406028 21px
+  );
+  color: #f0f8ec;
+}
+
+/* ══════ PERGOLA / ARCH TERRAIN ══════ */
+.terrain-pergola {
+  background:
+    linear-gradient(90deg, rgba(105, 68, 22, 0.62) 2px, transparent 2px) 0 0 / 22px 100%,
+    linear-gradient(0deg, rgba(105, 68, 22, 0.62) 2px, transparent 2px) 0 0 / 100% 22px,
+    #d4b580;
+  color: #4a3010;
+}
+
+.terrain-pergola.pergola-arch {
+  background:
+    radial-gradient(ellipse 88% 55% at 50% 100%, rgba(105, 68, 22, 0.55) 0%, transparent 72%),
+    linear-gradient(90deg, rgba(105, 68, 22, 0.42) 2px, transparent 2px) 0 0 / 22px 100%,
+    #c8a865;
+  color: #4a3010;
+}
+
+.terrain-pergola.pergola-arbor {
+  background:
+    radial-gradient(ellipse 70% 88% at 50% 0%, rgba(105, 68, 22, 0.45) 0%, transparent 70%),
+    radial-gradient(ellipse 70% 88% at 50% 100%, rgba(105, 68, 22, 0.45) 0%, transparent 70%),
+    #d4b580;
+  color: #4a3010;
+}
+
+.terrain-pergola.pergola-trellis {
+  background:
+    repeating-linear-gradient(90deg, rgba(105, 68, 22, 0.58) 0, rgba(105, 68, 22, 0.58) 2px, transparent 2px, transparent 16px),
+    repeating-linear-gradient(0deg, rgba(105, 68, 22, 0.58) 0, rgba(105, 68, 22, 0.58) 2px, transparent 2px, transparent 16px),
+    #c8a865;
+  color: #4a3010;
+}
+
+/* ══════ BED MATERIAL BORDERS ══════ */
+/* ─── BED MATERIAL BORDERS  ─────────────────────────────────────────────────
+   When a bed cell has a material set, app.js adds "bed-{material}" as a second
+   class (e.g. .terrain-bed.bed-wood).  That selector overrides the default
+   border to reflect the material.  Same specificity trick as fence above.
+   ─────────────────────────────────────────────────────────────────────────── */
+.terrain-bed.bed-wood      { border: 4px solid #7a4820; }
+.terrain-bed.bed-metal     { border: 4px solid #4a6678; }
+.terrain-bed.bed-stone     { border: 5px solid #80796e; }
+.terrain-bed.bed-galvanized { border: 4px solid #6898a8; }
+.terrain-bed.bed-plastic   { border: 4px solid #4a7c5a; }
+
+/* ─── ELEVATION DEPTH CUES  ─────────────────────────────────────────────────
+   CSS `filter: drop-shadow()` applies a shadow OUTSIDE the element's shape
+   (unlike box-shadow which only clips to the border-box).
+   A bigger, darker shadow visually implies the cell is higher off the ground.
+   The shadow grows with each level in 4 steps.
+   ─────────────────────────────────────────────────────────────────────────── */
+/* ══════ ELEVATION DEPTH CUES ══════ */
+.elevation-1 { filter: drop-shadow(0 2px 5px rgba(40, 25, 5, 0.22)); }
+.elevation-2 { filter: drop-shadow(0 5px 10px rgba(40, 25, 5, 0.32)); }
+.elevation-3 { filter: drop-shadow(0 7px 16px rgba(40, 25, 5, 0.44)); }
+.elevation-4 { filter: drop-shadow(0 10px 24px rgba(40, 25, 5, 0.56)); }
+
+/* ══════ ELEVATION BADGE ══════ */
+.cell-elev {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  opacity: 0.68;
+  line-height: 1;
+  pointer-events: none;
+  letter-spacing: -0.01em;
+}
+
+/* ─── CROP ROW LINE PATTERNS  ───────────────────────────────────────────────
+   The ::before pseudo-element is a "virtual" child that we can style without
+   adding a real DOM node.  Here it overlays a repeating striped gradient to
+   show which direction the crop rows run in the bed.
+
+   --row-gap is a per-cell CSS custom property injected inline by app.js:
+     style="--row-gap: 28px"
+   CSS doesn't know the row spacing in inches, but JS does.  JS computes the
+   pixel equivalent and passes it to CSS as a custom property.
+   The stripe pattern: transparent band then a 1.5px white line, then repeat.
+   ─────────────────────────────────────────────────────────────────────────── */
+/* ══════ CROP ROW LINE PATTERNS ══════ */
+.plot-cell.row-n-s::before,
+.plot-cell.row-e-w::before,
+.plot-cell.row-diagonal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.plot-cell.row-n-s::before {
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(var(--row-gap, 24px) - 1.5px),
+    rgba(255, 255, 255, 0.38) calc(var(--row-gap, 24px) - 1.5px),
+    rgba(255, 255, 255, 0.38) var(--row-gap, 24px)
+  );
+}
+
+.plot-cell.row-e-w::before {
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0,
+    transparent calc(var(--row-gap, 24px) - 1.5px),
+    rgba(255, 255, 255, 0.38) calc(var(--row-gap, 24px) - 1.5px),
+    rgba(255, 255, 255, 0.38) var(--row-gap, 24px)
+  );
+}
+
+.plot-cell.row-diagonal::before {
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0,
+    transparent calc(var(--row-gap, 24px) - 1.5px),
+    rgba(255, 255, 255, 0.38) calc(var(--row-gap, 24px) - 1.5px),
+    rgba(255, 255, 255, 0.38) var(--row-gap, 24px)
+  );
+}
+
+/* ══════ SPACING CONFLICT RING ══════ */
+.cell-plant-ring.ring-conflict {
+  border-color: rgba(215, 70, 45, 0.88) !important;
+  background: rgba(215, 70, 45, 0.13) !important;
+}
+
+.cell-coord {
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.82;
+}
+
+.cell-plant {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: inherit;
+}
+
+.cell-meta {
+  font-size: 0.7rem;
+  line-height: 1.15;
+  color: inherit;
+  opacity: 0.84;
+}
+
+.inspector-layout {
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+}
+
+.inspector-fields {
+  display: grid;
+  gap: 14px;
+}
+
+.empty-state,
+.rotation-insights,
+.history-entry {
+  padding: 1rem;
+  border-radius: 18px;
+  background: rgba(255, 251, 244, 0.78);
+  border: 1px solid rgba(112, 89, 54, 0.08);
+}
+
+.history-list {
+  align-content: start;
+  max-height: 420px;
+  overflow: auto;
+}
+
+.history-entry h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.96rem;
+}
+
+.history-entry p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.history-entry strong {
+  color: var(--text);
+}
+
+.settings-layout {
+  margin-top: 24px;
+  gap: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.settings-card {
+  align-content: start;
+}
+
+.settings-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--muted);
+  display: grid;
+  gap: 0.45rem;
+}
+
+.brush-group {
+  padding: 0.9rem;
+  border-radius: 20px;
+  background: rgba(255, 249, 237, 0.82);
+  border: 1px solid rgba(105, 80, 40, 0.08);
+}
+
+.file-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.status-line {
+  font-size: 0.9rem;
+}
+
+.status-line.ok {
+  color: #2d6944;
+}
+
+.status-line.warn {
+  color: #986c2f;
+}
+
+.status-line.bad {
+  color: #aa4534;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app-bar,
+.panel-card {
+  animation: rise-in 420ms ease both;
+}
+
+.control-panel .panel-card:nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.control-panel .panel-card:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.control-panel .panel-card:nth-child(4) {
+  animation-delay: 130ms;
+}
+
+@media (max-width: 1180px) {
+  .app-layout,
+  .inspector-layout,
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace-topbar {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 760px) {
+  .page-shell {
+    width: min(100vw - 18px, 100%);
+    margin: 10px auto 24px;
+  }
+
+  .app-bar,
+  .panel-card {
+    border-radius: 22px;
+  }
+
+  .app-bar {
+    padding: 0.75rem;
+  }
+
+  .compact-row,
+  .two-up,
+  .summary-grid,
+  .button-row.stack-mobile {
+    grid-template-columns: 1fr;
+  }
+
+  .planner-frame {
+    min-height: 420px;
+  }
+}
+
+/* ══════ APP BAR ══════ */
+.app-bar {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.65rem 1.1rem;
+  flex-wrap: wrap;
+}
+
+.app-bar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.app-bar-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.app-bar-title {
+  font-family: "Fraunces", serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.app-tabs {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  justify-content: center;
+  background: color-mix(in srgb, var(--bg-deep) 60%, transparent);
+  border-radius: 999px;
+  padding: 4px;
+  min-width: 0;
+}
+
+.app-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.52rem 1.1rem;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.app-tab:hover {
+  background: rgba(255, 255, 255, 0.4);
+  color: var(--text);
+  transform: none;
+  box-shadow: none;
+}
+
+.app-tab.is-active {
+  background: var(--panel-strong);
+  color: var(--accent-strong);
+  box-shadow: 0 2px 8px rgba(42, 68, 47, 0.14);
+}
+
+.app-bar-end {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.app-bar-plan-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.save-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: 0.35;
+  transition: opacity 200ms, background 200ms;
+}
+
+.save-dot.saved {
+  background: var(--accent);
+  opacity: 1;
+}
+
+.save-dot.unsaved {
+  background: #c87b2f;
+  opacity: 1;
+}
+
+/* ══════ CANVAS TOOLBAR & LAYER SWITCHER ══════ */
+.workspace-title {
+  flex-shrink: 0;
+}
+
+.canvas-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+}
+
+.layer-switcher {
+  display: flex;
+  background: color-mix(in srgb, var(--bg-deep) 60%, transparent);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.layer-btn {
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.layer-btn:hover {
+  background: rgba(255, 255, 255, 0.35);
+  color: var(--text);
+  transform: none;
+  box-shadow: none;
+}
+
+.layer-btn.is-active {
+  background: var(--panel-strong);
+  color: var(--accent-strong);
+  box-shadow: 0 1px 5px rgba(42, 68, 47, 0.12);
+}
+
+/* ══════ INSPECTOR TABS ══════ */
+.inspector-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.inspector-tabs {
+  display: flex;
+  background: color-mix(in srgb, var(--bg-deep) 55%, transparent);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.insp-tab {
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.insp-tab:hover {
+  background: rgba(255, 255, 255, 0.35);
+  color: var(--text);
+  transform: none;
+  box-shadow: none;
+}
+
+.insp-tab.is-active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(42, 80, 47, 0.2);
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.is-active {
+  display: grid;
+  gap: 14px;
+}
+
+/* ══════ GRID TOGGLES & HELPERS ══════ */
+.toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.field-caption {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.zone-summary,
+.schedule-preview {
+  padding: 0.75rem 0.9rem;
+  border-radius: 14px;
+  background: rgba(255, 251, 244, 0.78);
+  border: 1px solid rgba(112, 89, 54, 0.08);
+  font-size: 0.88rem;
+  color: var(--muted);
+  display: grid;
+  gap: 4px;
+}
+
+.zone-summary:empty,
+.schedule-preview:empty {
+  display: none;
+}
+
+/* ══════ IRRIGATION ZONE DOT ══════ */
+.cell-zone-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ══════ CALENDAR VIEW ══════ */
+.calendar-layout {
+  margin-top: 24px;
+  /* display is controlled by .app-view / .app-view.is-visible — same reason as .app-layout */
+  gap: 20px;
+}
+
+.ics-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.calendar-timeline {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cal-scroll {
+  min-width: 680px;
+}
+
+.cal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.cal-table th,
+.cal-table td {
+  padding: 0;
+  text-align: left;
+}
+
+.cal-label-head {
+  width: 180px;
+  padding-bottom: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.cal-months-head {
+  padding-bottom: 6px;
+}
+
+.cal-month-ruler {
+  position: relative;
+  height: 20px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.cal-month-ruler span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.cal-label {
+  width: 180px;
+  padding: 3px 8px 3px 0;
+  font-size: 0.82rem;
+  color: var(--text);
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+.cal-track-cell {
+  padding: 3px 0;
+  vertical-align: middle;
+}
+
+.cal-track {
+  position: relative;
+  height: 20px;
+  background: color-mix(in srgb, var(--bg-deep) 45%, transparent);
+  border-radius: 4px;
+}
+
+.cal-bar {
+  position: absolute;
+  top: 2px;
+  height: 16px;
+  border-radius: 4px;
+  opacity: 0.88;
+  min-width: 4px;
+}
+
+.cal-phase-indoor {
+  background: #7c6cba;
+}
+
+.cal-phase-transplant {
+  background: var(--accent);
+}
+
+.cal-phase-harvest {
+  background: #c8912a;
+}
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cal-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.cal-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ══════ DARK MODE FORM CONTROLS ══════ */
+:root[data-theme="dark"] input:not([type="checkbox"]):not([type="range"]):not([type="radio"]),
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background: rgba(18, 35, 25, 0.85);
+  border-color: rgba(130, 180, 150, 0.16);
+  color: var(--text);
+}
+
+:root[data-theme="dark"] .toggle-pill,
+:root[data-theme="dark"] .check-row {
+  background: rgba(26, 48, 36, 0.9);
+  border-color: rgba(130, 180, 150, 0.14);
+}
+
+:root[data-theme="dark"] .brush-group,
+:root[data-theme="dark"] .empty-state,
+:root[data-theme="dark"] .history-entry,
+:root[data-theme="dark"] .rotation-insights,
+:root[data-theme="dark"] .summary-tile,
+:root[data-theme="dark"] .legend-chip,
+:root[data-theme="dark"] .zone-summary,
+:root[data-theme="dark"] .schedule-preview {
+  background: rgba(26, 48, 36, 0.85);
+  border-color: rgba(130, 180, 150, 0.1);
+}
+
+/* ══════ PLANT LIBRARY PANEL ══════ */
+.library-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.library-controls {
+  display: grid;
+  gap: 8px;
+}
+
+.library-filter-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.library-filter-row select {
+  flex: 1;
+  min-width: 0;
+}
+
+.zone-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.zone-pill input {
+  width: auto;
+  cursor: pointer;
+}
+
+#plant-search {
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  padding: 0.55rem 0.9rem;
+  background: var(--panel-strong);
+  color: var(--text);
+  width: 100%;
+}
+
+#plant-search:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.plant-library-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.plant-library-list:empty::after {
+  content: "No plants match the current filter.";
+  font-size: 0.86rem;
+  color: var(--muted);
+  padding: 0.75rem;
+  grid-column: 1 / -1;
+}
+
+.plant-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0.65rem 0.7rem;
+  border-radius: 18px;
+  background: rgba(255, 251, 244, 0.88);
+  border: 1.5px solid rgba(105, 80, 40, 0.08);
+  cursor: grab;
+  user-select: none;
+  transition: transform 100ms ease, box-shadow 100ms ease, border-color 120ms ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.plant-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(42, 68, 47, 0.16);
+  border-color: var(--accent);
+}
+
+.plant-card:active {
+  cursor: grabbing;
+  transform: scale(0.97);
+}
+
+.plant-card.dragging {
+  opacity: 0.5;
+  transform: scale(0.95);
+}
+
+.plant-card.zone-ok {
+  border-left: 3px solid var(--accent);
+}
+
+.plant-card.zone-marginal {
+  border-left: 3px solid #c8912a;
+}
+
+.plant-card.zone-out {
+  opacity: 0.6;
+  border-left: 3px solid rgba(180, 80, 60, 0.5);
+}
+
+.plant-card-emoji {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.plant-card-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.plant-card-meta {
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.plant-card-zone-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 6px;
+  margin-top: 2px;
+  width: fit-content;
+}
+
+.plant-card-zone-badge.ok {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--accent-strong);
+}
+
+.plant-card-zone-badge.marginal {
+  background: rgba(200, 145, 42, 0.2);
+  color: #8a6120;
+}
+
+.plant-card-zone-badge.out {
+  background: rgba(180, 60, 40, 0.12);
+  color: #a03020;
+}
+
+/* ══════ STAGE SELECTOR ══════ */
+.stage-selector {
+  display: flex;
+  background: color-mix(in srgb, var(--bg-deep) 60%, transparent);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.stage-btn {
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background 120ms ease, color 120ms ease;
+  white-space: nowrap;
+}
+
+.stage-btn:hover {
+  background: rgba(255, 255, 255, 0.35);
+  color: var(--text);
+  transform: none;
+  box-shadow: none;
+}
+
+.stage-btn.is-active {
+  background: var(--panel-strong);
+  color: var(--accent-strong);
+  box-shadow: 0 1px 5px rgba(42, 68, 47, 0.12);
+}
+
+/* ══════ PLANT RING ON GRID CELLS ══════ */
+.cell-plant-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 200ms ease, height 200ms ease;
+  z-index: 1;
+}
+
+/* ══════ DRAG AND DROP FEEDBACK ══════ */
+.plot-cell.drop-target {
+  outline: 3px solid var(--accent) !important;
+  outline-offset: 2px;
+  z-index: 3;
+}
+
+.plot-cell.spacing-preview {
+  box-shadow: inset 0 0 0 2px rgba(94, 137, 105, 0.5) !important;
+}
+
+.plot-cell.spacing-preview::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(94, 137, 105, 0.14);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ══════ DARK MODE PLANT LIBRARY ══════ */
+:root[data-theme="dark"] .plant-card {
+  background: rgba(26, 48, 36, 0.85);
+  border-color: rgba(130, 180, 150, 0.12);
+}
+
+:root[data-theme="dark"] .plant-card-zone-badge.ok {
+  background: rgba(94, 160, 110, 0.25);
+  color: var(--warm);
+}
+
+:root[data-theme="dark"] .plant-card-zone-badge.marginal {
+  background: rgba(200, 145, 42, 0.2);
+  color: #d4a040;
+}
+
+:root[data-theme="dark"] .zone-pill {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+@page {
+  size: Letter;
+  margin: 0.5in;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .app-bar,
+  .control-panel,
+  .inspector-layout,
+  #settings-view,
+  #calendar-view {
+    display: none !important;
+  }
+
+  .page-shell {
+    width: 100%;
+    margin: 0;
+  }
+
+  #planner-view {
+    display: block !important;
+    margin: 0;
+  }
+
+  .workspace-panel,
+  .workspace-topbar,
+  .planner-frame {
+    box-shadow: none;
+    border: 0;
+    background: #ffffff;
+  }
+
+  .workspace-topbar {
+    padding: 0 0 0.14in;
+  }
+
+  .workspace-topbar .legend-row {
+    display: none;
+  }
+
+  .planner-frame {
+    padding: 0;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .planner-grid {
+    --cell-size: 0.42in !important;
+    gap: 0.04in;
+    justify-content: start;
+  }
+
+  .plot-cell {
+    border-radius: 0.05in;
+    border: 1px solid #9aa4a0;
+    box-shadow: none !important;
+    padding: 0.03in;
+  }
+
+  .plot-cell::after {
+    display: none;
+  }
+
+  .cell-coord {
+    font-size: 8pt;
+  }
+
+  .cell-plant,
+  .cell-meta {
+    font-size: 7pt;
+    line-height: 1.1;
+  }
+}

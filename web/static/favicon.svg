@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Soil base -->
+  <ellipse cx="16" cy="26" rx="12" ry="4" fill="#6b4c2a" opacity="0.6"/>
+  <!-- Stem -->
+  <path d="M16 24 Q14 18 12 14" stroke="#4a7c59" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <!-- Leaf left -->
+  <path d="M12 14 Q8 10 10 6 Q14 9 12 14Z" fill="#5a8c3a"/>
+  <!-- Main stem up -->
+  <path d="M16 24 Q17 17 16 10" stroke="#4a7c59" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <!-- Leaf right -->
+  <path d="M16 14 Q20 10 20 6 Q16 9 16 14Z" fill="#4a7c59"/>
+  <!-- Flower/head -->
+  <circle cx="16" cy="8" r="3" fill="#e8a030"/>
+  <circle cx="16" cy="8" r="1.5" fill="#c87020"/>
+</svg>

@@ -1,0 +1,15 @@
+<svg width="192" height="192" viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Garden Planner icon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#486b2d"/>
+      <stop offset="100%" stop-color="#32511d"/>
+    </linearGradient>
+  </defs>
+  <rect width="192" height="192" rx="38" fill="url(#bg)"/>
+  <rect x="32" y="32" width="128" height="128" rx="18" fill="#f1e6cc"/>
+  <path d="M32 74H160M32 116H160M74 32V160M116 32V160" stroke="#8c7248" stroke-width="6"/>
+  <circle cx="74" cy="74" r="16" fill="#5f97b2"/>
+  <circle cx="116" cy="116" r="16" fill="#7b572b"/>
+  <circle cx="116" cy="74" r="16" fill="#b97f2c"/>
+  <circle cx="74" cy="116" r="16" fill="#5f563d"/>
+</svg>

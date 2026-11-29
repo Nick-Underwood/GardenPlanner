@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- viewport: tell mobile browsers not to scale down the page -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- PWA meta: theme-color tints the browser chrome on Android/iOS -->
+  <meta name="theme-color" content="#32511d">
+  <!-- apple-mobile-web-app-capable makes the app run full-screen when added to Home Screen -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Garden Planner">
+  <title>Garden Planner</title>
+  <!-- manifest.webmanifest: the PWA manifest file that tells the browser the app name,
+       icons, start URL, and display mode (standalone = no browser chrome) -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="app-bar panel-card">
+      <div class="app-bar-brand">
+        <svg class="app-bar-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="var(--accent)"/>
+          <path d="M8 16h16M16 8v16" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="5" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+        </svg>
+        <span class="app-bar-title">Garden Planner</span>
+      </div>
+      <nav class="app-tabs" aria-label="App sections">
+        <button id="nav-planner" type="button" class="app-tab is-active">Planner</button>
+        <button id="nav-calendar" type="button" class="app-tab">Calendar</button>
+        <button id="nav-settings" type="button" class="app-tab">Settings</button>
+      </nav>
+      <div class="app-bar-end">
+        <span id="app-bar-plan-name" class="app-bar-plan-name">Kitchen Garden</span>
+        <span id="save-dot" class="save-dot saved" title="Saved"></span>
+      </div>
+    </header>
+
+  <!-- ─── LAYOUT ───────────────────────────────────────────────────────────────
+       The planner view uses a CSS grid layout (see .app-layout in styles.css):
+         <aside> sidebar on the left  ─ brush palette + plant library + settings
+         <section> workspace center   ─ the planner grid
+         inspector-layout on the right ─ cell inspector + rotation history
+
+       All three columns scroll independently.  The sidebar and inspector are
+       fixed-width panels; the workspace expands to fill remaining space.
+       ─────────────────────────────────────────────────────────────────────── -->
+    <main id="planner-view" class="app-layout app-view is-visible">
+      <aside class="control-panel">
+        <section class="panel-card">
+          <div class="section-heading">
+            <h2>Plan</h2>
+            <p>Describe this layout before you start mapping cells.</p>
+          </div>
+          <label>
+            <span>Plan name</span>
+            <input id="plan-name" type="text" maxlength="80" placeholder="North beds 2026">
+          </label>
+          <label>
+            <span>Season and year</span>
+            <input id="season-year" type="text" maxlength="40" placeholder="Spring 2026">
+          </label>
+          <label>
+            <span>Garden notes</span>
+            <textarea id="plan-notes" rows="4" placeholder="Drainage, companion planting goals, irrigation notes"></textarea>
+          </label>
+        </section>
+
+        <section class="panel-card">
+          <div class="section-heading">
+            <h2>Grid</h2>
+            <p>Each square can represent your desired spacing unit.</p>
+          </div>
+          <div class="field-row two-up">
+            <label>
+              <span>Rows</span>
+              <input id="rows" type="number" min="1" max="40">
+            </label>
+            <label>
+              <span>Columns</span>
+              <input id="cols" type="number" min="1" max="60">
+            </label>
+          </div>
+          <label>
+            <span>Cell size</span>
+            <input id="cell-size" type="range" min="34" max="90" step="2">
+          </label>
+          <div class="button-row two-up">
+            <button id="resize-grid" type="button">Resize grid</button>
+            <button id="load-demo" type="button" class="secondary">Load demo</button>
+          </div>
+          <div class="toggle-grid">
+            <label class="toggle-pill">
+              <input id="show-grid" type="checkbox">
+              <span>Grid lines</span>
+            </label>
+            <label class="toggle-pill">
+              <input id="show-plants" type="checkbox">
+              <span>Plants</span>
+            </label>
+            <label class="toggle-pill">
+              <input id="show-sun" type="checkbox">
+              <span>Sun</span>
+            </label>
+            <label class="toggle-pill">
+              <input id="show-rotation" type="checkbox">
+              <span>Rotation</span>
+            </label>
+            <label class="toggle-pill">
+              <input id="show-irrigation" type="checkbox">
+              <span>Irrigation</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- ─── BRUSH PANEL ──────────────────────────────────────────────────────
+             Each brush-group has:
+               1. A checkbox ("apply-type", "apply-sun", etc.) that enables that layer.
+               2. One or more inputs that set the brush value.
+
+             The checkbox approach means you can activate multiple layers at once
+             (e.g. set terrain AND irrigation in a single drag).  app.js reads the
+             checkbox state in paintCell() to decide which fields to update.
+             ─────────────────────────────────────────────────────────────────── -->
+        <section class="panel-card">
+          <div class="section-heading">
+            <h2>Brush</h2>
+            <p>Turn attributes on or off, then click or drag across the map.</p>
+          </div>
+
+          <div class="brush-group">
+            <label class="check-row">
+              <input id="apply-type" type="checkbox">
+              <span>Terrain</span>
+            </label>
+            <select id="brush-type"></select>
+          </div>
+
+          <div class="brush-group">
+            <label class="check-row">
+              <input id="apply-sun" type="checkbox">
+              <span>Sun exposure</span>
+            </label>
+            <select id="brush-sun"></select>
+          </div>
+
+          <div class="brush-group">
+            <label class="check-row">
+              <input id="apply-crop" type="checkbox">
+              <span>Crop</span>
+            </label>
+            <div class="field-row two-up">
+              <select id="brush-crop-family"></select>
+              <input id="brush-plant-name" type="text" maxlength="40" placeholder="Plant name">
+            </div>
+          </div>
+
+          <div class="brush-group">
+            <label class="check-row">
+              <input id="apply-irrigation" type="checkbox">
+              <span>Irrigation</span>
+            </label>
+            <div class="field-row two-up">
+              <label>
+                <span>Zone name</span>
+                <input id="brush-irrigation-zone" type="text" maxlength="20" placeholder="Zone A">
+              </label>
+              <label>
+                <span>Method</span>
+                <select id="brush-irrigation-method"></select>
+              </label>
+            </div>
+            <label>
+              <span>Frequency</span>
+              <select id="brush-water-freq"></select>
+            </label>
+          </div>
+
+          <div class="brush-group">
+            <label class="check-row">
+              <input id="apply-structure" type="checkbox">
+              <span>Structure</span>
+            </label>
+            <div class="field-row two-up">
+              <label>
+                <span>Bed material</span>
+                <select id="brush-bed-material"></select>
+              </label>
+              <label>
+                <span>Elevation</span>
+                <select id="brush-elevation"></select>
+              </label>
+            </div>
+            <div class="field-row two-up">
+              <label>
+                <span>Fence type</span>
+                <select id="brush-fence-type"></select>
+              </label>
+              <label>
+                <span>Pergola type</span>
+                <select id="brush-pergola-type"></select>
+              </label>
+            </div>
+            <div class="field-row two-up">
+              <label>
+                <span>Crop rows</span>
+                <select id="brush-row-direction"></select>
+              </label>
+              <label>
+                <span>Row spacing (in)</span>
+                <input id="brush-row-spacing" type="number" min="3" max="60" step="1" placeholder="12">
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- ─── PLANT LIBRARY ──────────────────────────────────────────────────
+             Plant cards have draggable="true" and data-plant-id attributes added
+             dynamically by renderPlantLibrary() in app.js.  The drag-drop API:
+               dragstart on a card → sets dragPlantId in JS
+               dragover on a grid cell → shows spacing preview
+               drop on a grid cell → calls applyPlantToCell()
+             ─────────────────────────────────────────────────────────────────── -->
+        <section class="panel-card library-panel">
+          <div class="section-heading">
+            <h2>Plant library</h2>
+            <p>Drag plants onto the map or click to load into brush.</p>
+          </div>
+          <div class="library-controls">
+            <input id="plant-search" type="search" placeholder="Search plants…" autocomplete="off">
+            <div class="library-filter-row">
+              <select id="library-category">
+                <option value="">All categories</option>
+                <option value="vegetable">Vegetables</option>
+                <option value="herb">Herbs</option>
+                <option value="fruit">Fruit trees</option>
+                <option value="shrub">Shrubs</option>
+              </select>
+              <label class="zone-pill">
+                <input id="filter-by-zone" type="checkbox" checked>
+                <span>Zone <span id="zone-badge-label">6</span></span>
+              </label>
+            </div>
+          </div>
+          <div id="plant-library-list" class="plant-library-list"></div>
+        </section>
+
+        <section class="panel-card">
+          <div class="section-heading">
+            <h2>Actions</h2>
+          </div>
+          <div class="button-row two-up">
+            <button id="archive-season" type="button">Archive season</button>
+            <button id="export-plan" type="button" class="secondary">Export JSON</button>
+          </div>
+          <div class="button-row two-up">
+            <button id="print-plan" type="button" class="secondary">Print Letter</button>
+            <label class="button-like ghost file-button" for="import-plan">Import JSON</label>
+          </div>
+          <button id="reset-plan" type="button" class="ghost full-width">Reset plan</button>
+          <input id="import-plan" type="file" accept="application/json" hidden>
+          <p id="save-status" class="status-line">Ready</p>
+        </section>
+
+        <section class="panel-card">
+          <div class="section-heading">
+            <h2>App</h2>
+            <p>Install this planner for app-style launch and offline use.</p>
+          </div>
+          <div class="button-row two-up">
+            <button id="install-app" type="button" class="secondary" hidden>Install app</button>
+            <button id="refresh-app" type="button" class="ghost">Refresh cache</button>
+          </div>
+          <p id="pwa-status" class="status-line">Checking offline support...</p>
+        </section>
+
+        <section class="panel-card summary-card">
+          <div class="section-heading">
+            <h2>Summary</h2>
+            <p>Quick counts from the current map.</p>
+          </div>
+          <div id="summary-grid" class="summary-grid"></div>
+        </section>
+      </aside>
+
+      <section class="workspace-panel">
+        <div class="workspace-topbar panel-card">
+          <div class="workspace-title">
+            <p class="eyebrow">Map canvas</p>
+            <h2 id="canvas-title">Untitled plan</h2>
+          </div>
+          <div class="canvas-toolbar">
+            <div class="layer-switcher" role="group" aria-label="Canvas layer">
+              <button id="layer-terrain" type="button" class="layer-btn is-active">Terrain</button>
+              <button id="layer-irrigation" type="button" class="layer-btn">Irrigation</button>
+              <button id="layer-sun" type="button" class="layer-btn">Sun</button>
+            </div>
+            <div class="stage-selector" role="group" aria-label="Growth stage">
+              <button id="stage-seedling" type="button" class="stage-btn">Seedling</button>
+              <button id="stage-midlife" type="button" class="stage-btn">Mid-life</button>
+              <button id="stage-mature" type="button" class="stage-btn is-active">Mature</button>
+            </div>
+          </div>
+          <div class="legend-row" id="terrain-legend"></div>
+        </div>
+
+        <div class="planner-frame panel-card">
+          <!-- The grid is an empty <div> that app.js fills via innerHTML each render.
+               Each cell becomes a <button data-cell-id="row-col"> element.
+               Using buttons (not divs) ensures keyboard accessibility.
+               event delegation: click/pointer listeners are on #planner-grid itself,
+               not on the individual buttons — see wirePlannerGrid() in app.js. -->
+          <div id="planner-grid" class="planner-grid" aria-label="Garden planner grid"></div>
+        </div>
+
+        <div class="inspector-layout">
+          <section class="panel-card inspector-card">
+            <div class="inspector-header">
+              <div>
+                <h2>Cell inspector</h2>
+                <p id="selected-cell-title">Select a cell to edit.</p>
+              </div>
+          <!-- ─── INSPECTOR TABS ──────────────────────────────────────────────
+               Tabs work via data-tab attributes:
+                 button data-tab="base" → shows panel id="tab-base"
+               wireInspectorTabs() listens for click on #inspector-tabs and
+               toggles the is-active class and hidden attribute on panels.
+               This is a common "tab widget" pattern in vanilla JS.
+               ─────────────────────────────────────────────────────────────── -->
+              <div class="inspector-tabs" id="inspector-tabs" hidden>
+                <button type="button" class="insp-tab is-active" data-tab="base">Base</button>
+                <button type="button" class="insp-tab" data-tab="water">Water</button>
+                <button type="button" class="insp-tab" data-tab="schedule">Schedule</button>
+                <button type="button" class="insp-tab" data-tab="structure">Structure</button>
+              </div>
+            </div>
+            <div id="inspector-empty" class="empty-state">
+              Choose a cell on the grid to inspect and edit it.
+            </div>
+            <div id="inspector-fields" class="inspector-fields" hidden>
+
+              <div id="tab-base" class="tab-panel is-active">
+                <div class="field-row two-up">
+                  <label><span>Terrain</span><select id="cell-type"></select></label>
+                  <label><span>Sun</span><select id="cell-sun"></select></label>
+                </div>
+                <div class="field-row two-up">
+                  <label><span>Crop family</span><select id="cell-crop-family"></select></label>
+                  <label><span>Plant name</span><input id="cell-plant-name" type="text" maxlength="40"></label>
+                </div>
+                <label>
+                  <span>Notes</span>
+                  <textarea id="cell-notes" rows="2" placeholder="Mulched, direct sow, succession planting"></textarea>
+                </label>
+                <div class="button-row two-up">
+                  <button id="record-cell-rotation" type="button">Record crop</button>
+                  <button id="clear-cell-crop" type="button" class="secondary">Clear crop</button>
+                </div>
+                <button id="clear-cell" type="button" class="ghost full-width">Clear cell</button>
+              </div>
+
+              <div id="tab-water" class="tab-panel" hidden>
+                <div class="field-row two-up">
+                  <label>
+                    <span>Zone name</span>
+                    <input id="cell-irrigation-zone" type="text" maxlength="20" placeholder="Zone A">
+                  </label>
+                  <label>
+                    <span>Method</span>
+                    <select id="cell-irrigation-method"></select>
+                  </label>
+                </div>
+                <label>
+                  <span>Frequency</span>
+                  <select id="cell-water-freq"></select>
+                </label>
+                <label>
+                  <span>Water notes</span>
+                  <textarea id="cell-water-notes" rows="2" placeholder="Deep soak twice weekly during fruiting"></textarea>
+                </label>
+                <div id="irrigation-zone-summary" class="zone-summary"></div>
+              </div>
+
+              <div id="tab-schedule" class="tab-panel" hidden>
+                <p class="field-caption">Offsets relative to last frost date set in Settings.</p>
+                <div class="field-row two-up">
+                  <label>
+                    <span>Indoor start (wks before frost)</span>
+                    <input id="cell-indoor-start" type="number" min="0" max="24" placeholder="8">
+                  </label>
+                  <label>
+                    <span>Transplant offset (wks after frost)</span>
+                    <input id="cell-transplant-offset" type="number" min="-12" max="16" placeholder="0">
+                  </label>
+                </div>
+                <div class="field-row two-up">
+                  <label>
+                    <span>Days to harvest (min)</span>
+                    <input id="cell-harvest-min" type="number" min="1" max="365" placeholder="60">
+                  </label>
+                  <label>
+                    <span>Days to harvest (max)</span>
+                    <input id="cell-harvest-max" type="number" min="1" max="365" placeholder="80">
+                  </label>
+                </div>
+                <div id="cell-schedule-preview" class="schedule-preview"></div>
+              </div>
+
+              <div id="tab-structure" class="tab-panel" hidden>
+                <div class="field-row two-up">
+                  <label><span>Bed material</span><select id="cell-bed-material"></select></label>
+                  <label><span>Elevation</span><select id="cell-elevation"></select></label>
+                </div>
+                <div class="field-row two-up">
+                  <label><span>Fence type</span><select id="cell-fence-type"></select></label>
+                  <label><span>Pergola type</span><select id="cell-pergola-type"></select></label>
+                </div>
+                <div class="field-row two-up">
+                  <label><span>Crop rows</span><select id="cell-row-direction"></select></label>
+                  <label><span>Row spacing (in)</span><input id="cell-row-spacing" type="number" min="3" max="60" step="1"></label>
+                </div>
+                <p class="field-caption">Bed material and elevation visualize on the map. Fence/pergola sub-types apply when terrain is set to Fence or Pergola. Spacing rings turn red when plants overlap.</p>
+              </div>
+
+            </div>
+          </section>
+
+          <section class="panel-card history-card">
+            <div class="section-heading">
+              <h2>Rotation history</h2>
+              <p>Use the current plan season when archiving or recording crops.</p>
+            </div>
+            <div id="rotation-insights" class="rotation-insights"></div>
+            <div id="rotation-history" class="history-list"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- CALENDAR VIEW
+         This <main> is hidden by default (hidden attribute) and shown by
+         setActiveView("calendar") when the nav button is clicked.
+         renderCalendarView() builds a horizontal timeline table showing
+         when each planted cell should be seeded, transplanted, and harvested
+         relative to the last frost date set in Settings. -->
+    <main id="calendar-view" class="calendar-layout app-view" hidden>
+      <section class="panel-card calendar-config-card">
+        <div class="section-heading">
+          <h2>Season dates</h2>
+          <p>Used to compute seed start, transplant, and harvest windows for all planted cells.</p>
+        </div>
+        <div class="field-row two-up">
+          <label>
+            <span>Last spring frost</span>
+            <input id="last-frost-date" type="date">
+          </label>
+          <label>
+            <span>First fall frost</span>
+            <input id="first-frost-date" type="date">
+          </label>
+        </div>
+        <div class="ics-row">
+          <button id="export-ics" type="button">Download .ics calendar</button>
+          <p class="field-caption">Open the .ics in Google Calendar, Apple Calendar, or Outlook to import all garden events.</p>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <div class="section-heading">
+          <h2>Planting timeline</h2>
+          <p id="calendar-desc">Set frost dates above to compute plant stages.</p>
+        </div>
+        <div id="calendar-timeline" class="calendar-timeline"></div>
+      </section>
+    </main>
+
+    <main id="settings-view" class="settings-layout app-view" hidden>
+      <section class="panel-card settings-card">
+        <div class="section-heading">
+          <h2>Appearance</h2>
+        </div>
+        <label class="toggle-pill">
+          <input id="theme-toggle" type="checkbox">
+          <span>Enable dark mode</span>
+        </label>
+        <p id="theme-status" class="status-line">Theme is set to light mode.</p>
+      </section>
+
+      <section class="panel-card settings-card">
+        <div class="section-heading">
+          <h2>Printing</h2>
+        </div>
+        <ul class="settings-list">
+          <li>Use <strong>Print Letter</strong> in the Actions card on the Planner tab.</li>
+          <li>Set paper size to Letter in the browser print dialog.</li>
+        </ul>
+      </section>
+
+      <section class="panel-card settings-card">
+        <div class="section-heading">
+          <h2>Calendar subscription</h2>
+        </div>
+        <ul class="settings-list">
+          <li>Set last frost and first frost dates on the Calendar tab.</li>
+          <li>Open each planted cell's inspector → <strong>Schedule</strong> tab to enter indoor start weeks, transplant offset, and harvest days.</li>
+          <li>Download the .ics file from the Calendar tab and open it in your app to import all events.</li>
+          <li>For a live feed, host the .ics at a public URL and subscribe via <code>webcal://</code>.</li>
+        </ul>
+      </section>
+
+      <section class="panel-card settings-card">
+        <div class="section-heading">
+          <h2>Irrigation zones</h2>
+        </div>
+        <ul class="settings-list">
+          <li>Paint zone names, irrigation method, and frequency via <strong>Brush → Irrigation</strong>.</li>
+          <li>Switch to the <strong>Irrigation layer</strong> in the canvas toolbar to see zones color-coded.</li>
+          <li>Enable <strong>Irrigation</strong> in Grid toggles to overlay zone dots in Terrain view.</li>
+        </ul>
+      </section>
+
+      <section class="panel-card settings-card">
+        <div class="section-heading">
+          <h2>USDA Hardiness Zone</h2>
+          <p>Filters the plant library to varieties suitable for your region.</p>
+        </div>
+        <label>
+          <span>Your zone</span>
+          <select id="usda-zone"></select>
+        </label>
+        <p class="field-caption">Find your zone at <a href="https://planthardiness.ars.usda.gov" target="_blank" rel="noopener noreferrer">planthardiness.ars.usda.gov</a>. Zones 2–11 listed; half-zones rounded.</p>
+      </section>
+
+      <section class="panel-card settings-card">
+        <div class="section-heading">
+          <h2>Grid spacing unit</h2>
+          <p>How many inches each cell represents. Updates plant spacing preview.</p>
+        </div>
+        <label>
+          <span>Inches per cell</span>
+          <input id="grid-unit" type="number" min="3" max="60" step="1">
+        </label>
+        <p class="field-caption">Default 12 in (1 ft). Use 6 for intensive beds or 24 for wide rows.</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
