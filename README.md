@@ -1,36 +1,8 @@
-# Homestead Garden Planner
+# GardenPlanner
 
-Self-hosted homestead and garden management platform. Organic grid editor, plant library, season planner, succession scheduling, task manager, harvest log, irrigation zones, crop rotation tracker, care schedules, and more.
+A self-hosted app for planning a garden and keeping track of what actually happened. Lay out beds, pick plants, schedule work, and log harvests. You can group gardens by property, parcel, or zone.
 
-**New in 2026-07:** Property-scale spatial hierarchy (homesteads → parcels → zones → gardens) for managing multi-parcel properties. See [ARCHITECTURE.md](ARCHITECTURE.md#spatial-hierarchy-phase-h1) for details.
-
-**Docs:** [docs.u-acres.com](https://docs.u-acres.com/doc/garden-planner-lNHypEeSUV)
-
-**Public mirror:** `github.com/Nick-Underwood/GardenPlanner` (sanitized export from private Forgejo source). Estate credentials and local configuration are never mirrored.
-
-**License:** ISC (see `package.json`).
-
----
-
-## Task Tracking
-
-GardenPlanner tracks planned work, bugs, follow-ups, and closure notes in Forgejo Issues only.
-
-Standard workflow:
-
-1. Use the Forgejo MCP server first for issue and task operations.
-2. If MCP is unavailable, use the Forgejo API.
-3. If API-driven creation is blocked, use the repo helper script: `scripts/forgejo_issue.ps1`.
-
-Example fallback command:
-
-```powershell
-.\scripts\forgejo_issue.ps1 -Template task -Title "Short task title" -OpenDraft
-```
-
-Set `FORGEJO_TOKEN` and add `-Create` if you want the script to create the issue directly through the Forgejo API.
-
----
+See [Architecture](ARCHITECTURE.md) for how the pieces fit together. The project uses the ISC license (see `package.json`).
 
 ## Stack
 

@@ -1,8 +1,8 @@
-# Legacy Garden Planner PWA (archived)
+# Old GardenPlanner web app
 
 These files (`app.js`, `index.html`, `styles.css`, `sw.js`, `manifest.webmanifest`,
 `icons/`) are the original vanilla-JS single-page Garden Planner PWA from the
-initial commit (Mar 2026). They are **no longer part of the build**.
+initial commit (Mar 2026). They aren't part of the build.
 
 The current app is the Fastify + SvelteKit stack:
 
