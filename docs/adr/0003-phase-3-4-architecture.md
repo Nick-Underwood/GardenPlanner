@@ -316,5 +316,3 @@ All Phase 3+4 work maintains compatibility with Phase 1+2:
 
 - [Multi-User Ownership Model (ADR-0002)](./0002-multi-user-ownership.md)
 - [Migration Guide](../MULTI_USER_MIGRATION.md)
-- [Backup Scripts](../../scripts/backup-drill.sh)
-- [GitHub Actions Workflow](.github/workflows/security-gates.yml)
